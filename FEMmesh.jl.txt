@@ -1,0 +1,45 @@
+
+
+gmsh.initialize()
+gmsh.model.add("Cantilever")
+
+# Parameters
+L = 20
+H = 3
+h = 0.5
+
+# Geometry
+p1 = gmsh.model.geo.addPoint(0, 0, 0, h)
+p2 = gmsh.model.geo.addPoint(L, 0, 0, h)
+p3 = gmsh.model.geo.addPoint(L, H, 0, h)
+p4 = gmsh.model.geo.addPoint(0, H, 0, h)
+
+l1 = gmsh.model.geo.addLine(p1, p2)
+l2 = gmsh.model.geo.addLine(p2, p3)
+l3 = gmsh.model.geo.addLine(p3, p4)
+l4 = gmsh.model.geo.addLine(p4, p1)
+
+cl1 = gmsh.model.geo.addCurveLoop([l1, l2, l3, l4])
+ps1 = gmsh.model.geo.addPlaneSurface([cl1])
+
+# Synchronize BEFORE adding physical groups
+gmsh.model.geo.synchronize()
+
+# Physical groups
+pg1 = gmsh.model.addPhysicalGroup(2, [ps1])
+pg2 = gmsh.model.addPhysicalGroup(1, [l1])
+pg3 = gmsh.model.addPhysicalGroup(1, [l2])
+pg4 = gmsh.model.addPhysicalGroup(1, [l3])
+pg5 = gmsh.model.addPhysicalGroup(1, [l4])
+
+gmsh.model.setPhysicalName(2, pg1, "Domain")
+gmsh.model.setPhysicalName(1, pg2, "Bottom_Free")
+gmsh.model.setPhysicalName(1, pg3, "Right_Load")
+gmsh.model.setPhysicalName(1, pg4, "Top_Free")
+gmsh.model.setPhysicalName(1, pg5, "Left_Clamp")
+
+# Mesh
+gmsh.model.mesh.generate(2)
+gmsh.write("cantilever.msh")
+gmsh.write("cantilever.vtk")
+gmsh.finalize()
